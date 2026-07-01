@@ -1,0 +1,56 @@
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+
+class BIT {
+private:
+    int n;
+    vector<ll> tr;
+
+    static int lowbit(int x) noexcept {
+        return x & -x;
+    }
+
+public:
+    explicit BIT(int size) : n(size), tr(size + 1, 0) {}
+
+    // 从已有数组初始化 a[1..n]
+    BIT(const vector<ll>& a) {
+        n = a.size() - 1;
+        tr.resize(n + 1, 0);
+        for (int i = 1; i <= n; ++i) update(i, a[i]);
+    }
+
+    // 单点增加 val
+    void update(int pos, ll val) noexcept {
+        assert(pos >= 1 && pos <= n);
+        for (; pos <= n; pos += lowbit(pos))
+            tr[pos] += val;
+    }
+
+    // 查询 [1, pos] 前缀和
+    ll query(int pos) const noexcept {
+        assert(pos >= 0 && pos <= n);
+        ll res = 0;
+        for (; pos >= 1; pos -= lowbit(pos))
+            res += tr[pos];
+        return res;
+    }
+
+    // 查询区间 [l, r] 和
+    ll range_query(int l, int r) const noexcept {
+        return query(r) - query(l - 1);
+    }
+
+    // 清空树状数组
+    void clear() {
+        fill(tr.begin(), tr.end(), 0);
+    }
+};
+
+/*
+使用示例：1-based
+BIT bit(10);
+bit.update(3, 5);
+cout << bit.range_query(1, 5);
+*/
